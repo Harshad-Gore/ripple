@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { kinds, type Resource } from '../../../../../packages/contracts/workspace.ts'
+import { upsert } from './records.ts'
+import { kinds, environments, priorities, type Resource } from '../../../../../packages/contracts/workspace.ts'
 
 type Props = {
   resources: Resource[]
@@ -27,19 +28,44 @@ export function Editor({ resources, item, close, save }: Props) {
     <form onSubmit={event => {
       event.preventDefault()
       const data = new FormData(event.currentTarget)
-      const record = {
+      const field = (key: string) => String(data.get(key) ?? '').trim()
+      const links = resources.filter(r => r !== item && field('link:' + r.name))
+      const record: Resource = {
+        id: item?.id ?? crypto.randomUUID(),
+        environment: (field('environment') || undefined) as Resource['environment'],
+        criticality: field('criticality') as Resource['criticality'],
+        technology: field('technology'), description: field('description'), repository: field('repository'),
+        tags: field('tags').split(',').map(tag => tag.trim()).filter(Boolean),
+        optional: links.filter(r => field('link:' + r.name) === 'optional').map(r => r.name),
         name: String(data.get('name')).trim(), owner: String(data.get('owner')).trim(),
-        kind: data.get('kind') as Resource['kind'], needs: data.getAll('needs').map(String)
+        kind: data.get('kind') as Resource['kind'], needs: links.map(r => r.name)
       }
-      void submit(item ? resources.map(r => r === item ? record : r) : [...resources, record])
+      void submit(upsert(resources, record, item))
     }}>
       <h2 id="title">{item ? 'Edit resource' : 'Add resource'}</h2>
-      <label>Name<input required name="name" readOnly={!!item} maxLength={40} defaultValue={item?.name} /></label>
+      <label>Name<input required name="name" maxLength={40} defaultValue={item?.name} /></label>
       <label>Type<select name="kind" defaultValue={item?.kind}>{kinds.map(k => <option key={k}>{k}</option>)}</select></label>
       <label>Owner<input required name="owner" maxLength={60} defaultValue={item?.owner} /></label>
+      <div className="pair">
+        <label>Environment<select name="environment" defaultValue={item?.environment ?? ''}>
+          <option value="">Unspecified</option>
+          {environments.map(e => <option key={e}>{e}</option>)}
+        </select></label>
+        <label>Criticality<select name="criticality" defaultValue={item?.criticality ?? 'Standard'}>
+          {priorities.map(p => <option key={p}>{p}</option>)}
+        </select></label>
+      </div>
+      <details><summary>Technology and documentation</summary>
+        <label>Technology<input name="technology" defaultValue={item?.technology} maxLength={80} /></label>
+        <label>Repository URL<input type="url" name="repository" defaultValue={item?.repository} maxLength={500} /></label>
+        <label>Tags, comma separated<input name="tags" defaultValue={item?.tags?.join(', ')} /></label>
+        <label>Description<input name="description" defaultValue={item?.description} maxLength={500} /></label>
+      </details>
       <fieldset><legend>Depends on</legend>
-        {resources.filter(r => r !== item).map(r => <label key={r.name}>
-          <input type="checkbox" name="needs" value={r.name} defaultChecked={item?.needs.includes(r.name)} />{r.name}
+        {resources.filter(r => r !== item).map(r => <label className="linkType" key={r.name}>
+          {r.name}<select name={'link:' + r.name} defaultValue={item?.optional?.includes(r.name) ? 'optional' : item?.needs.includes(r.name) ? 'required' : ''}>
+            <option value="">None</option><option value="required">Required</option><option value="optional">Optional</option>
+          </select>
         </label>)}
         {resources.length === Number(!!item) && <small>Add another resource to link it here.</small>}
       </fieldset>
