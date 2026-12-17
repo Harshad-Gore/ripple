@@ -44,7 +44,21 @@ button.primary:hover { background: #254dbf }
 .icon.Queue { color: #ae5179; background: #c2538419 }
 .icon.Cache { color: #af691d; background: #d18c261c }
 [data-theme=dark] .icon { filter: brightness(1.55) }
-.catalog { overflow: auto; min-width: 0 }
+.catalog { overflow: auto; min-width: 0; min-height: 0; overscroll-behavior: contain }
+.catalog, .work aside { scrollbar-width: thin; scrollbar-color: var(--line) transparent }
+
+@supports selector(::-webkit-scrollbar) {
+  .catalog, .work aside { scrollbar-width: auto; scrollbar-color: auto }
+  :is(.catalog, .work aside)::-webkit-scrollbar { width: 10px; height: 10px }
+  :is(.catalog, .work aside)::-webkit-scrollbar-button { display: none }
+  :is(.catalog, .work aside)::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 10px;
+    background: var(--line) padding-box;
+  }
+  :is(.catalog, .work aside)::-webkit-scrollbar-thumb:hover { border-width: 2px; background-color: var(--muted) }
+  :is(.catalog, .work aside)::-webkit-scrollbar-corner { background: transparent }
+}
 .row { display: grid; align-items: center; grid-template-columns: minmax(200px, 1.55fr) 1fr 1fr 1fr .75fr .65fr; width: 100%; min-width: 860px; gap: 16px;
   padding: 10px 22px; border-bottom: 1px solid var(--border); border-radius: 0; overflow-wrap: anywhere; font-weight: 400 }
 .row:first-child { position: sticky; z-index: 1; top: 0; background: var(--bg); color: var(--muted); padding-block: 4px }
@@ -54,7 +68,7 @@ button.primary:hover { background: #254dbf }
 .row .icon { width: 31px; height: 31px }
 .row [data-priority=Critical] { color: #cf5353; font-weight: 600 }
 .row span:nth-last-child(-n+2) { font-variant-numeric: tabular-nums }
-.work aside { width: var(--pane); flex-shrink: 0; z-index: 3; border-left: none; scrollbar-width: thin }
+.work aside { width: var(--pane); flex-shrink: 0; z-index: 3; border-left: none }
 aside header { font-weight: 600; position: sticky; top: 0; background: var(--panel); z-index: 1 }
 aside section { padding: 16px 20px }
 aside h3 { letter-spacing: .1px }
@@ -63,10 +77,21 @@ aside section button:hover:not(.primary) { color: var(--blue) }
 aside .edit { margin-top: 6px; justify-content: center }
 aside .identity { font-size: 16px; gap: 10px }
 .identity > span:last-child { min-width: 0 }
-.split { width: 1px; background: var(--border); position: relative; z-index: 4; display: grid; place-items: center; cursor: col-resize; touch-action: none }
-.split::before { content: ''; position: absolute; inset: 0 -4px }
-.split svg { margin-left: -7px; color: var(--muted); background: var(--panel); border-radius: 4px; padding-block: 3px; height: 24px }
-.split:hover { background: var(--blue) }
+/* Keep the entire resize target on the panel side of the catalog scrollbar. */
+.split {
+  flex: 0 0 12px;
+  margin-right: -11px;
+  border-left: 1px solid var(--border);
+  position: relative;
+  z-index: 4;
+  display: grid;
+  align-items: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+.split svg { width: 11px; height: 24px; color: var(--muted); pointer-events: none }
+.split:hover, .split:active { border-color: var(--blue); color: var(--blue) }
+.split:is(:hover, :active) svg { color: inherit }
 footer { height: 31px; gap: 22px; font-size: 12px; border-bottom: 0 }
 footer svg { width: 14px; height: 14px }
 footer span:last-child { margin-left: auto }
