@@ -2,11 +2,38 @@
 
 Ripple maps the services, databases and APIs an engineering team maintains. Before a maintenance window, select a resource to see who owns it, what it uses and which other services depend on it directly.
 
+## Quick start with sample data
+
+Install Node.js 24 with npm and start Docker with Docker Compose available. Run these commands from the repository root in the first terminal.
+
+~~~sh
+npm run setup
+docker compose up -d --wait mongo
+npm run seed
+npm run api
+~~~
+
+Leave the API running. In a second terminal, start the frontend from the repository root.
+
+~~~sh
+npm run web
+~~~
+
+Open [Ripple](http://localhost:5173). On a fresh database, the seed command verifies **18 resources and 18 links**. Select **Product DB** and click **Simulate failure**. You should see two directly affected services and four indirectly affected resources.
+
+If Ripple is already running, run `npm run seed` from the repository root and reload the workspace. The command adds missing resources and keeps existing records with matching names. It always targets `mongodb://127.0.0.1:27017/ripple`, even if the API uses a custom `MONGODB_URI`. Skip the seed step to start with an empty database on a fresh install.
+
+### Local configuration
+
+Check [API readiness](http://127.0.0.1:4000/api/v1/health) if the workspace does not load. The API listens on loopback port 4000. Vite proxies /api requests to it. MongoDB listens on loopback port 27017. To use another database, copy .env.example to .env and change MONGODB_URI. Keep credentials out of Git.
+
+Stop both Node processes with Ctrl+C and run `docker compose stop mongo`. The named volume retains saved data.
+
 ![Dependency map for the optional commerce dataset](docs/screenshots/map.png)
 
 ## Using the workspace
 
-The first launch opens an empty workspace. Add a resource with its name, type and owner. When adding the next resource, search **Dependencies** and choose **Required** or **Optional** for each system it uses. Clicking outside the editor with unsaved changes lets you keep editing or discard the draft. An arrow from Orders to Inventory means that Orders calls Inventory. Select Inventory and Orders appears under **Used by**.
+To extend the map, add a resource with its name, type and owner. When adding the next resource, search **Dependencies** and choose **Required** or **Optional** for each system it uses. Clicking outside the editor with unsaved changes lets you keep editing or discard the draft. An arrow from Orders to Inventory means that Orders calls Inventory. Select Inventory and Orders appears under **Used by**.
 
 Switch between **Dependency map** and **Catalog** to explore the same records. Search by name, type or team. Select a resource to change its owner, type or links. Renaming a resource updates its incoming links. The editor assigns stable UUIDs to legacy resources on the next workspace save. Names remain unique across the workspace, including across environments. Remove incoming links before deleting a resource.
 
@@ -52,27 +79,7 @@ Two breadth-first traversals over reversed links determine reachability and seve
 
 ### Try a reproducible case
 
-Run **npm run seed** to add the optional commerce dataset to the default local database. It keeps existing records with matching names. Reload the workspace. On a fresh seed, simulating Product DB affects Catalog and Inventory directly and four other resources indirectly. Set Catalog's Product DB link to optional and repeat. Catalog now degrades, but Commerce Gateway still has a required route through Checkout and Inventory.
-
-## Run locally
-
-Install Node.js 24 with npm and Docker Compose. From the repository root run
-
-~~~sh
-npm run setup
-docker compose up -d --wait mongo
-npm run api
-~~~
-
-In a second terminal run
-
-~~~sh
-npm run web
-~~~
-
-Open [Ripple](http://localhost:5173). Check [API readiness](http://127.0.0.1:4000/api/v1/health) if the workspace does not load. The API listens on loopback port 4000. Vite proxies /api requests to it. MongoDB listens on loopback port 27017. To use another database, copy .env.example to .env and change MONGODB_URI. Keep credentials out of Git.
-
-Stop both Node processes with Ctrl+C and run `docker compose stop mongo`. The named volume retains saved data.
+With the [sample data](#quick-start-with-sample-data), simulate a Product DB failure. Catalog and Inventory are both unavailable. Exit the simulation, change the link from Catalog to Product DB to **Optional**, save it and repeat the simulation. Catalog now degrades, but Commerce Gateway still has a required route through Checkout and Inventory.
 
 ## Architecture
 
@@ -117,6 +124,25 @@ For a manual check, create two linked resources, refresh, inspect both direction
 
 This is a local, single-workspace application without authentication. Keep it on loopback. Large or cyclic graphs can have overlapping edges. Analysis uses the declared graph across all environments. Saved history has no automatic expiration. The map currently shows declared relationships and cannot infer live availability.
 
-## Code0 development record
+## AI-assisted development
 
-Code0 review is pending. The provider failed before returning a recommendation. No assisted development activity has been counted for that attempt.
+### Planned Code0 reviews
+
+I selected four questions for review with the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
+
+| Area | Review question |
+| --- | --- |
+| [Dependency graph](apps/web/src/features/topology/records.ts) | When a resource is renamed, do all consumers update both `needs` and `optional` without losing unrelated links? |
+| [MongoDB persistence](apps/api/src/workspace.ts) | If two editors save the same revision, how does the database prevent the second write from overwriting the first? |
+| [Failure propagation](apps/api/src/domain/graph.ts) | Why does Storefront become unavailable when Product DB fails, even if the shorter route through Catalog is optional? |
+| [Canvas interactions](apps/web/src/features/topology/Connections.tsx) | Can dragging a connection while zoomed in select the wrong target? Does pressing Escape cancel the draft without saving? |
+
+### Completed work with Codex
+
+I used Codex for the following work. The linked tests show how to reproduce the checks.
+
+| Task | Codex contribution | Verification and outcome |
+| --- | --- | --- |
+| Edit dependencies on the canvas | Added drag-to-connect and controls for redirecting, changing or removing a link. | [Connection tests](tests/connections.test.ts) confirm that redirecting an optional link preserves its type and unrelated links. Removing it clears its optional metadata. |
+| Predict failure impact | Helped implement the rules for resources that depend on a failed service through several paths. | [Analysis tests](tests/analysis.test.ts) cover a shorter optional path and a longer required path to the same service. The required path makes the service unavailable. |
+| Verify MongoDB persistence | Helped write an integration test for reconnects, conflicting edits and saved simulations. | I ran `npm run test:mongo` locally. The [integration test](apps/api/src/mongo.integration.ts) passed. MongoDB retained the dependency after reconnecting, rejected a stale write and returned the original snapshot after the live graph changed. |
