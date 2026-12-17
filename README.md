@@ -19,9 +19,11 @@ Leave the API running. In a second terminal, start the frontend from the reposit
 npm run web
 ~~~
 
-Open [Ripple](http://localhost:5173). On a fresh database, the seed command verifies **18 resources and 18 links**. Select **Product DB** and click **Simulate failure**. You should see two directly affected services and four indirectly affected resources.
+Open [Ripple](http://localhost:5173). On a fresh database, the seed command verifies **24 resources and 22 links**. Select **Product DB** and click **Simulate failure**. You should see two directly affected services and four indirectly affected resources.
 
-If Ripple is already running, run `npm run seed` from the repository root and reload the workspace. The command adds missing resources and keeps existing records with matching names. It always targets `mongodb://127.0.0.1:27017/ripple`, even if the API uses a custom `MONGODB_URI`. Skip the seed step to start with an empty database on a fresh install.
+The catalog includes 18 production resources, three staging resources and three development resources. Filter by **Staging** and simulate a **Trace Collector** failure. Checkout Preview is degraded because tracing is optional. Simulate **Payment Sandbox** instead and Checkout Preview becomes unavailable. Neither failure affects production.
+
+If Ripple is already running, run `npm run seed` from the repository root and reload the workspace. The command adds missing resources. For matching sample names, owners and types in the same or an unspecified environment, it fills in missing environment, criticality, technology, description and tags. It preserves existing values and dependency choices. It always targets `mongodb://127.0.0.1:27017/ripple`, even if the API uses a custom `MONGODB_URI`. Skip the seed step to start with an empty database on a fresh install.
 
 ### Local configuration
 
