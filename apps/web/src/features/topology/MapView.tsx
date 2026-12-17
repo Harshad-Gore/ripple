@@ -2,28 +2,8 @@ import { useState } from 'react'
 import { Minus, Plus, Maximize, LayoutGrid, Map as MapIcon, Focus } from 'lucide-react'
 import { Label, type Props } from './Topology.tsx'
 import { useCanvas } from './useCanvas.ts'
-import type { Point } from './layout.ts'
+import { curve, shaft } from './connector.ts'
 import './map.css'
-
-function curve(a: Point, b: Point, nodes: Point[]) {
-  const x = a.x + 192, y = a.y + 34, end = b.x - 4, bottom = b.y + 34
-  const blockers = nodes.filter(n => n.x > x && n.x + 192 < end)
-  if (blockers.length) {
-    const target = (y + bottom) / 2
-    const lanes = [target, ...blockers.flatMap(n => [n.y - 14, n.y + 82])]
-    const lane = lanes.filter(v => blockers.every(n => v < n.y - 9 || v > n.y + 77))
-      .sort((p,q) => Math.abs(p - target) - Math.abs(q - target))[0]
-    return 'M' + x + ' ' + y + ' C' + (x+48) + ' ' + y + ' ' + (x+24) + ' ' + lane + ' ' + (x+64) + ' ' + lane +
-      ' H' + (end-64) + ' C' + (end-24) + ' ' + lane + ' ' + (end-48) + ' ' + bottom + ' ' + end + ' ' + bottom
-  }
-  if (x < end) {
-    const mid = (x + end) / 2
-    return 'M' + x + ' ' + y + ' C' + mid + ' ' + y + ' ' + mid + ' ' + bottom + ' ' + end + ' ' + bottom
-  }
-  const lane = Math.max(a.y, b.y) + 87
-  return 'M' + x + ' ' + y + ' q24 0 24 24 V' + (lane - 12) + ' q0 12 -12 12 H' + (end - 12) +
-    ' q-12 0 -12 -12 V' + (bottom + 18) + ' q0 -18 24 -18'
-}
 
 export function MapView({ resources, items, current, select, report }: Props) {
   const [full, expand] = useState(false)
@@ -50,17 +30,18 @@ export function MapView({ resources, items, current, select, report }: Props) {
       <div className="board" style={{ transform: 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')' }}>
         <svg width="1" height="1" aria-hidden="true" className="wires">
           <defs>
-            {['line', 'blue'].map(color => <marker key={color} id={color} markerWidth="7" markerHeight="8"
-              refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8Z" fill={'var(--' + color + ')'} /></marker>)}
+            {['line', 'blue'].map(color => <marker key={color} id={color} markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10"
+              refX="2" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill={'var(--' + color + ')'} /></marker>)}
           </defs>
           {edges.map(({ from, to }) => {
             const a = from.item.name, b = to.item.name
             const active = report ? (path ? path.some((name, i) => name === b && path[i + 1] === a) :
               statuses.has(a) && statuses.has(b)) : a === current?.name || b === current?.name
             const color = active ? 'blue' : 'line'
-            return <path key={a + ':' + b} fill="none" markerEnd={'url(#' + color + ')'}
-              strokeDasharray={from.item.optional?.includes(b) ? '5 4' : undefined}
-              stroke={'var(--' + color + ')'} strokeWidth={active ? 2.3 : 1.6} d={curve(from, to, nodes)} />
+            return <g key={a + ':' + b} fill="none" stroke={'var(--' + color + ')'} strokeWidth={active ? 2.3 : 1.6}>
+              <path d={curve(from, to, nodes)} strokeDasharray={from.item.optional?.includes(b) ? '5 4' : undefined} />
+              <path d={shaft(to)} markerEnd={'url(#' + color + ')'} strokeLinecap="round" />
+            </g>
           })}
         </svg>
         {nodes.map(({ item, x, y }) => {
