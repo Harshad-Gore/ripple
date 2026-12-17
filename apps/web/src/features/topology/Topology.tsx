@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpDown, ArrowUp, ArrowDown, Pencil, Zap } from 'lucide-react'
+import { ChevronRight, ExternalLink, Users, Layers3, Activity, Cpu, ArrowUpDown, ArrowUp, ArrowDown, Pencil, Zap } from 'lucide-react'
 import type { Report } from '../../../../../packages/contracts/analysis.ts'
 import { Rows3, AppWindow, Network, Box, Database, Layers, ArrowRight, X } from 'lucide-react'
 import type { Resource } from './layout.ts'
@@ -14,12 +14,23 @@ export type Props = {
   select: (item?: Resource) => void
 }
 
-export function Label({ item }: { item: Resource }) {
-  const Icon = icons[item.kind]
-  return <><span className={'icon ' + item.kind}><Icon /></span>
-    <span>{item.name}<small>{item.kind}</small></span></>
+export function Label({ item, detail }: { item: Resource, detail?: string }) {
+  return <><ResourceIcon item={item} />
+    <span>{item.name}<small>{detail ?? item.kind}</small></span></>
 }
 
+
+export function ResourceIcon({ item }: { item: Resource }) {
+  const Icon = icons[item.kind]
+  return <span className={'icon ' + item.kind}><Icon /></span>
+}
+
+function Priority({ value }: { value: string }) {
+  const rank = ['Low','Standard','High','Critical'].indexOf(value)
+  return <span className="priority" data-priority={value}>
+    <span className="bars" aria-hidden="true">{[0,1,2,3].map(i => <i key={i} style={{ height: 4 + i * 3, opacity: i <= rank ? 1 : .24 }} />)}</span>{value}
+  </span>
+}
 
 export function Catalog({ resources, items, current, select }: Props) {
   const [sort, order] = useState({ key: 'Resource', direction: 1 })
@@ -43,27 +54,43 @@ export function Catalog({ resources, items, current, select }: Props) {
     {sorted.map(item => <button className="row" key={item.name} aria-pressed={current === item}
       onClick={() => select(item)}>
       <span className="identity"><Label item={item} /></span>
-      {values(item).slice(1).map((value,i) => <span key={i} data-priority={i === 2 ? value : undefined}>{value}</span>)}
+      <span className="owner"><Users />{item.owner}</span>
+      <span className="environment">{item.environment ?? '—'}</span>
+      <Priority value={item.criticality ?? 'Standard'} />
+      <span className="number">{item.needs.length}</span>
+      <span className="number">{counts.get(item.name) ?? 0}<ChevronRight /></span>
     </button>)}
   </div>
 }
 
 export function Inspector({ resources, current, select, edit, simulate }: Pick<Props, 'resources' | 'select'> & { edit: () => void, simulate: () => void } & { current: Resource }) {
   function links(title: string, items: Resource[]) {
-    return <section><h3>{title} · {items.length}</h3>
-      {items.length === 0 && <small>None in this map</small>}
+    return <section className="relations"><h3>{title}<span>{items.length}</span></h3>
+      {items.length === 0 && <small>No connections</small>}
       {items.map(item => <button key={item.name} onClick={() => select(item)}>
-        {item.name}{(title === 'Depends on' ? current.optional?.includes(item.name) : item.optional?.includes(current.name)) && <small>Optional</small>}<ArrowRight size={14} /></button>)}
+        <ResourceIcon item={item} /><span>{item.name}</span>
+        {(title === 'Depends on' ? current.optional?.includes(item.name) : item.optional?.includes(current.name)) && <small>Optional</small>}
+        <ArrowRight size={14} /></button>)}
     </section>
   }
-  return <aside>
+  return <aside className="inspector">
     <header>Resource details<button onClick={() => select()} aria-label="Close details"><X /></button></header>
-    <section><div className="identity"><Label item={current} /></div><p>Owner · {current.owner}</p><small>{current.environment ?? 'Unspecified'} · {current.criticality ?? 'Standard'}</small>
-      <p>{[current.technology, current.tags?.join(', ')].filter(Boolean).join(' · ')}</p>
+    <section>
+      <div className="identity"><Label item={current} /></div>
       {current.description && <p>{current.description}</p>}
-      {current.repository && <a href={current.repository} target="_blank" rel="noreferrer">Repository</a>}
-      <button className="primary" onClick={simulate}><Zap />Simulate failure</button>
-      <button className="edit" onClick={edit}><Pencil />Edit resource</button></section>
+      <dl>
+        <dt><Users />Owner</dt><dd>{current.owner}</dd>
+        <dt><Layers3 />Environment</dt><dd>{current.environment ?? 'Unspecified'}</dd>
+        <dt><Activity />Criticality</dt><dd><Priority value={current.criticality ?? 'Standard'} /></dd>
+        {current.technology && <><dt><Cpu />Technology</dt><dd>{current.technology}</dd></>}
+      </dl>
+      {!!current.tags?.length && <p className="tags">{current.tags.map(tag => <span key={tag}>{tag}</span>)}</p>}
+      {current.repository && <p><a href={current.repository} target="_blank" rel="noreferrer">Repository <ExternalLink size={12} /></a></p>}
+      <div className="resourceActions">
+        <button className="primary" onClick={simulate}><Zap />Simulate failure</button>
+        <button className="outline" onClick={edit} title="Edit resource"><Pencil />Edit</button>
+      </div>
+    </section>
     {links('Depends on', resources.filter(r => current.needs.includes(r.name)))}
     {links('Used by', resources.filter(r => r.needs.includes(current.name)))}
   </aside>

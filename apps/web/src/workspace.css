@@ -1,34 +1,33 @@
 main {
-  --bg: #f7f9fc; --ink: #1b263b; --muted: #5e6d83; --edge: #d3dbe6; --line: #8999b1;
-  --blue: #315cd8; --soft: #ebf1ff;
+  --bg: #f6f8fc; --ink: #20293b; --muted: #606d83; --edge: #d4dae6; --line: #8796ae;
+  --blue: #394fc3; --soft: #eef1ff;
   font-size: 13px; text-rendering: optimizeLegibility;
 }
 main[data-theme=dark] {
-  --bg: #111721; --panel: #191f2b; --border: #2c3545; --edge: #3b485d;
-  --ink: #e5ebf6; --muted: #a5b2c6; --line: #697b94; --soft: #233454; --blue: #92b4ff
+  --bg: #11141b; --panel: #191d26; --border: #2b303d; --edge: #393f4f;
+  --ink: #e5ebf6; --muted: #a5b2c6; --line: #67768e; --soft: #272f50; --blue: #a7b6ff
 }
 button, input, select { font-family: inherit }
-button { transition: box-shadow .12s }
+button { transition: box-shadow .14s, background-color .14s, border-color .14s }
 .topbar, .toolbar, footer { padding: 0 22px; gap: 10px }
-.topbar { height: 58px }
-.topbar strong { font-weight: 650; font-size: 21px; padding-right: 24px; letter-spacing: -.85px }
-.topbar nav { height: 100%; border: 0; gap: 8px; padding: 0 }
-.topbar nav button { position: relative; height: 100%; border-radius: 0; color: var(--muted); font-weight: 550; padding: 0 14px }
-.topbar nav button[aria-pressed=true] { background: transparent; color: var(--blue) }
-.topbar nav button[aria-pressed=true]::after { content: ''; position: absolute; bottom: -1px; height: 2px; background: var(--blue); inset-inline: 10px }
+.topbar { height: 54px }
+.topbar strong { font-weight: 650; font-size: 20px; padding-right: 22px; margin-right: 10px; letter-spacing: -.75px; border-right: 1px solid var(--border) }
+.topbar nav { height: 100%; border: 0; gap: 3px; padding: 0 }
+.topbar nav button { position: relative; height: 32px; border-radius: 7px; color: var(--muted); font-weight: 550; padding: 0 12px }
+.topbar nav button[aria-pressed=true] { background: var(--soft); color: var(--blue) }
 .workspace, .toolbar, .find, footer span, .actions { display: flex; align-items: center; gap: 8px }
 .workspace { margin-left: auto; padding-right: 16px; border-right: 1px solid var(--border); color: var(--muted); font-size: 12px }
 .theme { padding: 7px; color: var(--muted) }
-.toolbar { height: 58px; flex-shrink: 0; border-bottom: 1px solid var(--border) }
+.toolbar { height: 54px; flex-shrink: 0; border-bottom: 1px solid var(--border) }
 .spacer { flex: 1 }
 .find, .outline, .toolbar button.primary { height: 34px; border-radius: 7px; padding: 0 11px }
 .find, .outline { border: 1px solid var(--edge); box-shadow: 0 1px 2px #17233805 }
-.find { width: min(314px, 34vw); color: var(--muted) }
+.find { background: var(--bg); width: min(310px, 30vw); color: var(--muted) }
 .find input { padding: 0; flex: 1; color: var(--ink); outline: 0 }
 .find input::placeholder { color: var(--muted) }
 .find:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px var(--soft) }
 kbd { font: 11px 'Segoe UI',sans-serif; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); padding: 2px 5px }
-button.primary { margin: 0; background: #305bd7; font-weight: 550; box-shadow: inset 0 0 0 1px #16339830, 0 1px 2px #19256816 }
+button.primary { margin: 0; background: #4058cf; font-weight: 550; box-shadow: inset 0 0 0 1px #16339830, 0 1px 2px #19256816 }
 button.primary:hover { background: #254dbf }
 .toolbar [title="Reload workspace"] { color: var(--muted) }
 .filters { position: relative }
@@ -45,25 +44,25 @@ button.primary:hover { background: #254dbf }
 .icon.Cache { color: #af691d; background: #d18c261c }
 [data-theme=dark] .icon { filter: brightness(1.55) }
 .catalog { overflow: auto; min-width: 0; min-height: 0; overscroll-behavior: contain }
-.catalog, .work aside { scrollbar-width: thin; scrollbar-color: var(--line) transparent }
+.catalog, .work aside, .editorBody, fieldset, #results { scrollbar-width: thin; scrollbar-color: var(--line) transparent }
 
 @supports selector(::-webkit-scrollbar) {
-  .catalog, .work aside { scrollbar-width: auto; scrollbar-color: auto }
-  :is(.catalog, .work aside)::-webkit-scrollbar { width: 10px; height: 10px }
-  :is(.catalog, .work aside)::-webkit-scrollbar-button { display: none }
-  :is(.catalog, .work aside)::-webkit-scrollbar-thumb {
+  .catalog, .work aside, .editorBody, fieldset, #results { scrollbar-width: auto; scrollbar-color: auto }
+  :is(.catalog, .work aside, .editorBody, fieldset, #results)::-webkit-scrollbar { width: 10px; height: 10px }
+  :is(.catalog, .work aside, .editorBody, fieldset, #results)::-webkit-scrollbar-button { display: none }
+  :is(.catalog, .work aside, .editorBody, fieldset, #results)::-webkit-scrollbar-thumb {
     border: 3px solid transparent;
     border-radius: 10px;
     background: var(--line) padding-box;
   }
-  :is(.catalog, .work aside)::-webkit-scrollbar-thumb:hover { border-width: 2px; background-color: var(--muted) }
-  :is(.catalog, .work aside)::-webkit-scrollbar-corner { background: transparent }
+  :is(.catalog, .work aside, .editorBody, fieldset, #results)::-webkit-scrollbar-thumb:hover { border-width: 2px; background-color: var(--muted) }
+  :is(.catalog, .work aside, .editorBody, fieldset, #results)::-webkit-scrollbar-corner { background: transparent }
 }
 .row { display: grid; align-items: center; grid-template-columns: minmax(200px, 1.55fr) 1fr 1fr 1fr .75fr .65fr; width: 100%; min-width: 860px; gap: 16px;
   padding: 10px 22px; border-bottom: 1px solid var(--border); border-radius: 0; overflow-wrap: anywhere; font-weight: 400 }
 .row:first-child { position: sticky; z-index: 1; top: 0; background: var(--bg); color: var(--muted); padding-block: 4px }
 .row:first-child button { padding-left: 0; font-size: 12px; font-weight: 600; gap: 5px }
-.row:first-child svg { width: 13px; opacity: .75 }
+.row:first-child svg { width: 13px; opacity: .65 }
 .row .identity { gap: 11px }
 .row .icon { width: 31px; height: 31px }
 .row [data-priority=Critical] { color: #cf5353; font-weight: 600 }
@@ -95,15 +94,12 @@ aside .identity { font-size: 16px; gap: 10px }
 footer { height: 31px; gap: 22px; font-size: 12px; border-bottom: 0 }
 footer svg { width: 14px; height: 14px }
 footer span:last-child { margin-left: auto }
-.legend { border-left: 1px solid var(--edge); padding-left: 20px }
-.legend i { border-top: 2px solid var(--line); width: 21px }
-.legend .dashed { border-top-style: dashed; margin-left: 6px }
 dialog form { gap: 12px }
 dialog label, dialog legend { font-weight: 500 }
 dialog input, dialog select { font-weight: 400 }
 @media(max-width: 860px) {
-  .workspace, .mode, kbd, .split, .legend { display: none }
-  .theme { margin-left: auto }
+  .workspace, .mode, kbd, .split { display: none }
+  .commandKey { margin-left: auto }
   .topbar, .toolbar, footer { padding-inline: 12px; gap: 6px }
   .topbar strong { padding-right: 6px }
   .topbar nav { gap: 0 }
@@ -117,10 +113,10 @@ dialog input, dialog select { font-weight: 400 }
   .topbar { height: auto; flex-wrap: wrap; padding-top: 5px; gap: 0 }
   .topbar nav { width: 100%; order: 3; justify-content: space-between; height: 40px }
   .topbar nav button { padding-inline: 4px; gap: 5px; font-size: 12px }
-  .topbar strong { font-size: 18px }
-  .topbar strong svg { width: 25px }
+  .topbar strong { font-size: 18px; border: 0 }
+  .topbar strong img { width: 25px }
   .toolbar { height: 50px }
-  .toolbar > .primary span, .spacer { display: none }
+  .toolbar > .primary span, .run span, .spacer { display: none }
   .toolbar button { padding-inline: 7px }
   .find { width: auto; flex: 1; min-width: 0; padding: 0 7px }
   .find input { width: 0 }

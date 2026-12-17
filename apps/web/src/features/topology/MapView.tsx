@@ -6,6 +6,7 @@ import { curve, shaft } from './connector.ts'
 import './map.css'
 
 export function MapView({ resources, items, current, select, report }: Props) {
+  const [hover, highlight] = useState<string>()
   const [full, expand] = useState(false)
   const [mini, toggle] = useState(localStorage.rippleMini === 'true')
   const levels = report && !full ? new Map(report.impacts.map(i => [i.name, i.path.length - 1])) : undefined
@@ -22,6 +23,7 @@ export function MapView({ resources, items, current, select, report }: Props) {
   const statuses = new Map<string, string>(report?.impacts.map(i => [i.name, i.status]))
   if (report) statuses.set(report.source, 'Source')
   const path = report?.impacts.find(i => i.name === current?.name)?.path
+  const focus = current?.name ?? hover
   const neighbours = new Set([current?.name, ...current?.needs ?? [],
     ...resources.filter(r => current && r.needs.includes(current.name)).map(r => r.name)])
   return <div className="viewport">
@@ -36,7 +38,7 @@ export function MapView({ resources, items, current, select, report }: Props) {
           {edges.map(({ from, to }) => {
             const a = from.item.name, b = to.item.name
             const active = report ? (path ? path.some((name, i) => name === b && path[i + 1] === a) :
-              statuses.has(a) && statuses.has(b)) : a === current?.name || b === current?.name
+              statuses.has(a) && statuses.has(b)) : a === focus || b === focus
             const color = active ? 'blue' : 'line'
             return <g key={a + ':' + b} fill="none" stroke={'var(--' + color + ')'} strokeWidth={active ? 2.3 : 1.6}>
               <path d={curve(from, to, nodes)} strokeDasharray={from.item.optional?.includes(b) ? '5 4' : undefined} />
@@ -47,17 +49,19 @@ export function MapView({ resources, items, current, select, report }: Props) {
         {nodes.map(({ item, x, y }) => {
           const dim = !matches.has(item.name) || (report ? !statuses.has(item.name) : current && !neighbours.has(item.name))
           return <button title={item.name} key={item.name} className="node" data-impact={statuses.get(item.name)}
+            data-output={item.needs.length > 0} onPointerEnter={e => { if (e.pointerType === 'mouse' && !e.buttons) highlight(item.name) }}
+            onPointerLeave={() => highlight(undefined)}
             style={{ left: x, top: y, opacity: dim ? .46 : 1 }}
             aria-pressed={item.name === current?.name} onClick={e => {
               if (!e.detail || !suppress.current) select(resources.find(r => r.name === item.name))
             }}>
-            <Label item={item} />
+            <Label item={item} detail={item.kind + ' · ' + item.owner} />
             {statuses.has(item.name) && <small className="badge">{statuses.get(item.name)}</small>}
           </button>
         })}
       </div>
     </div>
-    <div className="zoom">
+    <div className="zoom" role="group" aria-label="Map controls">
       <button title="Zoom out" onClick={() => zoom(scale / 1.2)}><Minus /></button>
       <button title="Reset zoom" onClick={() => zoom(1)}>{Math.round(scale * 100)}%</button>
       <button title="Zoom in" onClick={() => zoom(scale * 1.2)}><Plus /></button>

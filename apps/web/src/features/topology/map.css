@@ -3,7 +3,7 @@
 .viewport .canvas:active, .viewport button.node:active { cursor: grabbing }
 .viewport .board { transform-origin: 0 0; position: absolute; inset: 0 auto auto 0 }
 .wires { position: absolute; inset: 0 auto auto 0; overflow: visible; pointer-events: none }
-.viewport .node { padding: 9px; gap: 9px; border-radius: 10px; border-color: var(--edge); box-shadow: 0 2px 4px #101d3510, 0 1px 1px #101d3506; color: var(--ink); cursor: pointer }
+.viewport .node { padding: 9px; gap: 9px; border-radius: 9px; border-color: var(--edge); box-shadow: 0 2px 3px #1725450a, 0 4px 10px #17254506; color: var(--ink); cursor: pointer }
 .viewport .node:hover, .viewport .node[aria-pressed=true] { border-color: var(--blue); box-shadow: 0 0 0 3px var(--soft), 0 3px 8px #19315c10 }
 .viewport .node[aria-pressed=true] { z-index: 1 }
 .viewport .node[data-impact] { border-color: var(--tone) }
@@ -12,9 +12,22 @@
 .node .badge { font-size: 11px; top: -12px; border-radius: 4px }
 .zoom, .mini { position: absolute; bottom: 16px; z-index: 2; background: var(--panel); border: 1px solid var(--edge); box-shadow: 0 2px 7px #1123430c; border-radius: 9px }
 .zoom { left: 16px; display: flex; align-items: center; padding: 3px; max-width: calc(100% - 32px); flex-wrap: wrap }
-.zoom button { font-size: 12px; padding: 7px 9px; height: 31px; color: var(--muted) }
+.zoom button { font-size: 12px; padding: 7px 9px; height: 30px; color: var(--muted) }
 .zoom button:nth-child(2) { width: 50px; justify-content: center; font-variant-numeric: tabular-nums; color: var(--ink) }
-.zoom button:nth-child(4) { margin-left: 5px }
+.zoom button:nth-child(4) { margin-left: 9px }
 .mini { right: 16px; width: 154px; height: 96px; cursor: crosshair }
 @container (max-width: 540px) { .mini { bottom: 76px; width: 110px; height: 72px } }
 .viewport { container-type: inline-size }
+
+.viewport .node > span:nth-child(2) small { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; font-size: 11.5px }
+.node[data-output=true]::after { content: ''; width: 6px; height: 6px; border: 1.5px solid var(--line); border-radius: 100%; background: var(--panel); position: absolute; right: -4px; top: 50%; transform: translateY(-50%) }
+.node[data-output=true]:is(:hover,[aria-pressed=true])::after { border-color: var(--blue); background: var(--blue) }
+.zoom { box-shadow: 0 2px 8px #1623440d; padding: 4px }
+.zoom button:hover { color: var(--ink) }
+.zoom button[aria-pressed=true] { color: var(--blue) }
+.zoom button:nth-child(4) { position: relative }
+.zoom button:nth-child(4)::before { content: ''; position: absolute; left: -5px; height: 17px; border-left: 1px solid var(--edge) }
+.wires g { transition: stroke .12s }
+.viewport .node[data-impact] { box-shadow: 0 2px 5px #1623440b; border-color: color-mix(in srgb, var(--tone) 65%, var(--edge)) }
+.viewport .node[data-impact][aria-pressed=true] { box-shadow: 0 0 0 3px var(--soft); border-color: var(--blue) }
+.node .badge { background: var(--panel); border: 1px solid var(--border); line-height: 16px; font-size: 10px }

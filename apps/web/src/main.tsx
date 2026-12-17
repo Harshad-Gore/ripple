@@ -3,7 +3,7 @@ import { History, Simulation } from './features/simulations/Simulation.tsx'
 import { useSimulation } from './features/simulations/useSimulation.ts'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
-import { Workflow, GitFork, Boxes, GripVertical } from 'lucide-react'
+import { Workflow, Boxes, GripVertical } from 'lucide-react'
 import { Toolbar, defaults } from './Toolbar.tsx'
 import { MapView } from './features/topology/MapView.tsx'
 
@@ -13,6 +13,7 @@ import { workspace } from './api.ts'
 import type { Resource, Workspace } from '../../../packages/contracts/workspace.ts'
 import './styles.css'
 import './workspace.css'
+import './panels.css'
 
 function Ripple() {
   const [data, update] = useState<Workspace>()
@@ -61,12 +62,19 @@ function Ripple() {
     clear()
     select(editor === 'new' ? saved.resources.at(-1) : next.length === resources.length ? saved.resources[resources.indexOf(editor!)] : undefined)
   }
+  function simulate(resource: Resource) {
+    setList(false)
+    clear()
+    select(resource)
+    void sim.simulate(resource.name, data!.version)
+  }
   return <main onKeyDown={e => {
     if (!editor && !sim.busy && e.key === 'Escape') query || Object.values(filters).some(Boolean) ? clear() : reset()
   }}>
     <Toolbar {...{ resources, list, query, search, filters, filter }} available={!!data}
       pending={sim.busy || (!data && !error)} history={!!sim.records}
       mode={sim.snapshot ? 'Snapshot · Read only' : sim.report ? 'Simulation' : undefined}
+      simulate={simulate} reveal={item => { clear(); setList(false); select(item) }}
       reload={load} exit={reset} add={() => edit('new')}
       pick={() => { if (!sim.records && items.length) select(items[0]) }}
       navigate={next => {
@@ -87,7 +95,7 @@ function Ripple() {
           Start with a database or API, then connect the services that use it.
           <button className="primary" onClick={() => edit('new')}>Add resource</button></div> :
         items.length ? <View key={sim.report?.source ?? displayed?.version} report={sim.report} {...{ resources, items, current, select }} /> :
-        <div className="empty">No matching resources<button onClick={clear}>Clear search and filters</button></div>}
+        <div className="empty"><Boxes size={30} /><h2>No matching resources</h2>Try a different search or remove a filter.<button onClick={clear}>Clear search and filters</button></div>}
       {(sim.records || sim.report || (current && !locked)) && <div className="split" title="Resize panel"
         onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)}
         onPointerMove={e => {
@@ -101,18 +109,10 @@ function Ripple() {
       {sim.report && <Simulation report={sim.report} resources={resources} selected={current}
         select={item => { clear(); select(item) }} close={reset} busy={sim.busy}
         date={sim.snapshot?.createdAt} save={sim.snapshot ? undefined : () => sim.save(data!.version)} />}
-      {!locked && current && <Inspector simulate={() => {
-        setList(false); clear(); void sim.simulate(current.name, data!.version)
-      }} resources={resources} edit={() => edit(current)} current={current} select={select} />}
+      {!locked && current && <Inspector simulate={() => simulate(current)} resources={resources} edit={() => edit(current)} current={current} select={select} />}
     </div>
     {editor && <Editor resources={resources} item={editor === 'new' ? undefined : editor}
       close={() => edit(undefined)} save={save} />}
-    <footer>
-      <span><Boxes />{items.length === resources.length ? resources.length : items.length + ' of ' + resources.length} resources</span>
-      <span><GitFork />{resources.reduce((count, r) => count + r.needs.length, 0)} links</span>
-      {!list && <span className="legend"><i />Required<i className="dashed" />Optional</span>}
-      <span>{data ? 'Revision ' + displayed?.version : error ? 'Disconnected' : 'Loading'}</span>
-    </footer>
   </main>
 }
 

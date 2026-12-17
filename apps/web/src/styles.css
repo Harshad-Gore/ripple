@@ -12,7 +12,7 @@ main[data-theme=dark] {
   --border: #333b46; --line: #69768b; --blue: #90b5ff; --soft: #223556;
 }
 button, input, select { font: inherit; color: inherit; background: transparent; border: 0; min-width: 0 }
-button, strong, .identity, header, nav, footer, .actions, nav label, .legend {
+button, strong, .identity, header, nav, footer, .actions, nav label {
   display: flex; align-items: center; gap: 8px;
 }
 button { cursor: pointer; padding: 7px 10px; border-radius: 6px; font-weight: 500; text-align: left }
