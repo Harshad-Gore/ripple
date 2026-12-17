@@ -54,11 +54,23 @@ function Ripple() {
   }
   useEffect(load, [])
 
-  async function save(next: Resource[]) {
+  const [linkBusy, savingLink] = useState(false)
+  async function persist(next: Resource[]) {
     const saved = await workspace({ version: data!.version,
       resources: next.map(r => ({ ...r, id: r.id ?? crypto.randomUUID() })) })
     migratePositions(next, saved.resources)
     update(saved)
+    return saved
+  }
+  async function saveLink(next: Resource[]) {
+    savingLink(true)
+    try {
+      const saved = await persist(next)
+      select(saved.resources.find(r => r.name === current?.name))
+    } finally { savingLink(false) }
+  }
+  async function save(next: Resource[]) {
+    const saved = await persist(next)
     clear()
     select(editor === 'new' ? saved.resources.at(-1) : next.length === resources.length ? saved.resources[resources.indexOf(editor!)] : undefined)
   }
@@ -72,7 +84,7 @@ function Ripple() {
     if (!editor && !sim.busy && e.key === 'Escape') query || Object.values(filters).some(Boolean) ? clear() : reset()
   }}>
     <Toolbar {...{ resources, list, query, search, filters, filter }} available={!!data}
-      pending={sim.busy || (!data && !error)} history={!!sim.records}
+      pending={linkBusy || sim.busy || (!data && !error)} history={!!sim.records}
       mode={sim.snapshot ? 'Snapshot · Read only' : sim.report ? 'Simulation' : undefined}
       simulate={simulate} reveal={item => { clear(); setList(false); select(item) }}
       reload={load} exit={reset} add={() => edit('new')}
@@ -94,7 +106,7 @@ function Ripple() {
         !resources.length ? <div className="empty"><Workflow size={36} /><h2>Map your first service</h2>
           Start with a database or API, then connect the services that use it.
           <button className="primary" onClick={() => edit('new')}>Add resource</button></div> :
-        items.length ? <View key={sim.report?.source ?? displayed?.version} report={sim.report} {...{ resources, items, current, select }} /> :
+        items.length ? <View key={sim.report ? 'report:' + sim.report.source : locked ? 'locked' : 'live'} saveLink={locked ? undefined : saveLink} report={sim.report} {...{ resources, items, current, select }} /> :
         <div className="empty"><Boxes size={30} /><h2>No matching resources</h2>Try a different search or remove a filter.<button onClick={clear}>Clear search and filters</button></div>}
       {(sim.records || sim.report || (current && !locked)) && <div className="split" title="Resize panel"
         onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)}
@@ -109,7 +121,7 @@ function Ripple() {
       {sim.report && <Simulation report={sim.report} resources={resources} selected={current}
         select={item => { clear(); select(item) }} close={reset} busy={sim.busy}
         date={sim.snapshot?.createdAt} save={sim.snapshot ? undefined : () => sim.save(data!.version)} />}
-      {!locked && current && <Inspector simulate={() => simulate(current)} resources={resources} edit={() => edit(current)} current={current} select={select} />}
+      {!locked && !linkBusy && current && <Inspector simulate={() => simulate(current)} resources={resources} edit={() => edit(current)} current={current} select={select} />}
     </div>
     {editor && <Editor resources={resources} item={editor === 'new' ? undefined : editor}
       close={() => edit(undefined)} save={save} />}

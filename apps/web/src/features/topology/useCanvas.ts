@@ -29,6 +29,9 @@ export function useCanvas(resources: Resource[], levels: Map<string, number> | u
   current: Resource | undefined, simulation: boolean) {
   const canvas = useRef<HTMLDivElement>(null)
   const [positions, setPositions] = useState<Positions>(() => simulation ? {} : stored())
+  useLayoutEffect(() => {
+    if (!simulation) setPositions(stored())
+  }, [resources, simulation])
   const [size, resize] = useState({ w: 0, h: 0 })
   const [manual, move] = useState<Camera>()
   const graph = layout(resources, levels, positions)

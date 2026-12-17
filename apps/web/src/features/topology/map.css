@@ -31,3 +31,27 @@
 .viewport .node[data-impact] { box-shadow: 0 2px 5px #1623440b; border-color: color-mix(in srgb, var(--tone) 65%, var(--edge)) }
 .viewport .node[data-impact][aria-pressed=true] { box-shadow: 0 0 0 3px var(--soft); border-color: var(--blue) }
 .node .badge { background: var(--panel); border: 1px solid var(--border); line-height: 16px; font-size: 10px }
+
+.port { position: absolute; padding: 0; width: 24px; height: 24px; justify-content: center; z-index: 2; cursor: crosshair; touch-action: none }
+.port::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--panel); border: 1.5px solid var(--line) }
+.port:hover { background: transparent }
+.node:hover + .port::before, .port:is(:hover,:focus-visible)::before, .node[data-link=source] + .port::before {
+  width: 12px; height: 12px; background: var(--blue); border-color: var(--panel); box-shadow: 0 0 0 2px var(--blue)
+}
+.viewport .node[data-link] { border-color: var(--blue); box-shadow: 0 0 0 3px var(--soft) }
+.viewport .node[data-link=target] { background: var(--soft) }
+.wireHit { stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; vector-effect: non-scaling-stroke }
+.wires g:has(.wireHit:hover) { stroke: var(--blue); stroke-width: 2.5 }
+.linkBar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center;
+  flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 24px); padding: 7px; gap: 6px;
+  border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); box-shadow: 0 4px 16px #12214118 }
+.linkBar strong, .linkBar span { display: block; font-size: 13px; letter-spacing: 0; padding-inline: 5px; overflow-wrap: anywhere }
+.linkBar select { background: var(--bg); border: 1px solid var(--edge); border-radius: 6px; height: 31px; padding-inline: 6px; max-width: min(215px,100%) }
+.linkBar button { padding: 7px 9px }
+.linkBar [role=alert], .linkBar button[title="Remove dependency"] { color: #cb5454 }
+.linkBar [role=alert] { flex-basis: 100%; text-align: center }
+
+@container (max-width: 360px) {
+  .zoom button { padding-inline: 5px }
+  .zoom button:nth-child(2) { width: 44px }
+}
