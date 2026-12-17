@@ -17,7 +17,8 @@ button:disabled { box-shadow: none; opacity: .5 }
 .chips button { white-space: nowrap; flex: none }
 .chips svg { width: 13px }
 .tags { flex-wrap: wrap }
-.toolbar .clear { padding: 5px }
+.chips { padding: 6px 16px; overflow-x: auto; flex: none; border-bottom: 1px solid var(--border); scrollbar-width: thin }
+.chips .clear { background: transparent; color: var(--muted) }
 .empty { color: var(--muted); line-height: 1.6 }
 .empty > svg { color: var(--blue); background: var(--soft); padding: 10px; width: 48px; height: 48px; border-radius: 12px }
 dialog, .popover { box-shadow: 0 18px 60px #06112828, 0 2px 8px #06112812; border: 1px solid var(--edge); border-radius: 12px }
@@ -128,9 +129,7 @@ fieldset .linkType select { width: 110px; font-size: 12px; background: var(--bg)
 .editor .danger { color: #c34545 }
 [data-theme=dark] .editor .danger { color: #fb928d }
 @media (max-width: 860px) {
-  .chips { display: none }
-  .commandKey { margin-left: auto }
-  .theme { margin-left: 0 }
+  .chips { padding-inline: 8px }
   .work .impact { height: 48% }
 }
 @media (max-width: 600px) {

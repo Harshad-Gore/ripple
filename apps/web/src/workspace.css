@@ -9,29 +9,30 @@ main[data-theme=dark] {
 }
 button, input, select { font-family: inherit }
 button { transition: box-shadow .14s, background-color .14s, border-color .14s }
-.topbar, .toolbar, footer { padding: 0 22px; gap: 10px }
-.topbar { height: 54px }
-.topbar strong { font-weight: 650; font-size: 20px; padding-right: 22px; margin-right: 10px; letter-spacing: -.75px; border-right: 1px solid var(--border) }
+.topbar, footer { padding: 0 22px; gap: 10px }
+.topbar { height: 60px; gap: 18px; padding: 0 18px; white-space: nowrap }
+.utilities { display: flex; align-items: center; gap: 4px; border-left: 1px solid var(--border); padding-left: 12px }
+.topbar strong { font-weight: 650; font-size: 20px; padding-right: 18px; letter-spacing: -.75px; border-right: 1px solid var(--border) }
 .topbar nav { height: 100%; border: 0; gap: 3px; padding: 0 }
 .topbar nav button { position: relative; height: 32px; border-radius: 7px; color: var(--muted); font-weight: 550; padding: 0 12px }
 .topbar nav button[aria-pressed=true] { background: var(--soft); color: var(--blue) }
-.workspace, .toolbar, .find, footer span, .actions { display: flex; align-items: center; gap: 8px }
-.workspace { margin-left: auto; padding-right: 16px; border-right: 1px solid var(--border); color: var(--muted); font-size: 12px }
+.toolbar, .find, footer span, .actions { display: flex; align-items: center; gap: 8px }
 .theme { padding: 7px; color: var(--muted) }
-.toolbar { height: 54px; flex-shrink: 0; border-bottom: 1px solid var(--border) }
-.spacer { flex: 1 }
+.toolbar { flex: 1; min-width: 0 }
+.toolbar > button, .filters > button { flex: none }
+.spacer { flex: 1 1 0 }
 .find, .outline, .toolbar button.primary { height: 34px; border-radius: 7px; padding: 0 11px }
 .find, .outline { border: 1px solid var(--edge); box-shadow: 0 1px 2px #17233805 }
-.find { background: var(--bg); width: min(310px, 30vw); color: var(--muted) }
+.find { background: var(--bg); flex: 1 1 340px; max-width: 380px; min-width: 0; color: var(--muted) }
 .find input { padding: 0; flex: 1; color: var(--ink); outline: 0 }
 .find input::placeholder { color: var(--muted) }
 .find:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px var(--soft) }
 kbd { font: 11px 'Segoe UI',sans-serif; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); padding: 2px 5px }
 button.primary { margin: 0; background: #4058cf; font-weight: 550; box-shadow: inset 0 0 0 1px #16339830, 0 1px 2px #19256816 }
 button.primary:hover { background: #254dbf }
-.toolbar [title="Reload workspace"] { color: var(--muted) }
+.utilities [title="Reload workspace"] { color: var(--muted); padding: 7px }
 .filters { position: relative }
-.popover { position: absolute; z-index: 6; background: var(--panel); top: 42px; left: 0; width: 254px; border: 1px solid var(--border); box-shadow: 0 5px 22px #0f213521; border-radius: 10px; padding: 16px; display: grid; gap: 10px }
+.popover { position: absolute; z-index: 6; background: var(--panel); top: 42px; right: 0; width: 254px; border: 1px solid var(--border); box-shadow: 0 5px 22px #0f213521; border-radius: 10px; padding: 16px; display: grid; gap: 10px }
 .popover label { display: grid; gap: 4px; text-transform: capitalize; min-width: 0 }
 .popover select { width: 100% }
 .mode { color: var(--blue); font-weight: 600 }
@@ -97,10 +98,23 @@ footer span:last-child { margin-left: auto }
 dialog form { gap: 12px }
 dialog label, dialog legend { font-weight: 500 }
 dialog input, dialog select { font-weight: 400 }
+@media(max-width: 1299px) {
+  .topbar { gap: 10px; padding-inline: 12px }
+  .topbar strong { padding-right: 12px }
+  .topbar nav button { padding-inline: 8px }
+  .utilities { padding-left: 6px }
+  .commandKey kbd { display: none }
+}
+@media(max-width: 1149px) {
+  .topbar { height: auto; flex-wrap: wrap; row-gap: 0 }
+  .topbar nav { height: 48px }
+  .utilities { margin-left: auto; border: 0 }
+  .toolbar { order: 4; flex: 0 0 100%; padding-bottom: 10px }
+}
 @media(max-width: 860px) {
-  .workspace, .mode, kbd, .split { display: none }
-  .commandKey { margin-left: auto }
-  .topbar, .toolbar, footer { padding-inline: 12px; gap: 6px }
+  .mode, kbd, .split { display: none }
+
+  .topbar, footer { padding-inline: 12px; gap: 6px }
   .topbar strong { padding-right: 6px }
   .topbar nav { gap: 0 }
   .topbar nav button { padding-inline: 9px }
@@ -109,13 +123,15 @@ dialog input, dialog select { font-weight: 400 }
   .work:has(.impact) .viewport { height: 53% }
   .popover { position: fixed; top: 110px; left: auto; right: 12px; max-height: calc(100dvh - 122px); overflow: auto }
 }
-@media(max-width: 600px) {
+@media(max-width: 660px) {
   .topbar { height: auto; flex-wrap: wrap; padding-top: 5px; gap: 0 }
   .topbar nav { width: 100%; order: 3; justify-content: space-between; height: 40px }
   .topbar nav button { padding-inline: 4px; gap: 5px; font-size: 12px }
   .topbar strong { font-size: 18px; border: 0 }
   .topbar strong img { width: 25px }
-  .toolbar { height: 50px }
+  .toolbar { padding: 4px 0 9px; gap: 5px }
+  .filters > button span { display: none }
+  .toolbar .find kbd { display: none }
   .toolbar > .primary span, .run span, .spacer { display: none }
   .toolbar button { padding-inline: 7px }
   .find { width: auto; flex: 1; min-width: 0; padding: 0 7px }
