@@ -6,7 +6,28 @@ Ripple maps the services, databases and APIs an engineering team maintains. Befo
 
 The first launch opens an empty workspace. Add a resource with its name, type and owner. When adding the next resource, select the systems it uses under **Depends on**. An arrow from Orders to Inventory means that Orders calls Inventory. Select Inventory and Orders appears under **Used by**.
 
-Switch between **Dependency map** and **Catalog** to explore the same records. Search by name, type or team. Select a resource to change its owner, type or links. Names are stable identifiers in this version. Remove incoming links before deleting a resource.
+Switch between **Dependency map** and **Catalog** to explore the same records. Search by name, type or team. Select a resource to change its owner, type or links. Renaming a resource updates its incoming links. The editor assigns stable UUIDs to legacy resources on the next workspace save. Names remain unique across the workspace, including across environments. Remove incoming links before deleting a resource.
+
+## Simulate a failure
+
+1. Choose a resource on the map or in the catalog and click **Simulate failure**. Ripple analyses the saved revision without contacting the resources.
+2. Select an affected service in the panel to highlight its failure path. The map points from a consumer to its dependency. The explanation follows the failure in the opposite direction.
+3. Use **Full map** to inspect unaffected services. Dashed links are optional. The panel lists groups of mutually dependent resources and isolated resources.
+4. Choose **Save snapshot** to record the graph, revision, results and time in MongoDB. **History** opens the latest 50 saved simulations. Exit a snapshot to return to the editable workspace.
+
+![Ripple tracing the Product DB failure through Inventory and Checkout to Storefront](docs/screenshots/impact.png)
+
+The screenshot shows the commerce test case with an optional Catalog link and a required Inventory link. The highlighted route explains why Storefront is still unavailable.
+
+### How to interpret the result
+
+An all-required path to the failed resource predicts **Unavailable**. If every route contains an optional link, the prediction is **Degraded**. Existing dependencies start as required. Edit a resource to mark individual links optional. The model assumes degradation propagates to consumers. It cannot infer retries, fallback logic or actual uptime.
+
+Two breadth-first traversals over reversed links determine reachability and severity. The shortest route determines whether impact is direct. The displayed path is the shortest route that explains the predicted severity, so it can be longer. Each affected resource counts once and the source is counted separately. Tarjan's algorithm identifies strongly connected components. Traversals take O(V + E) time plus the cost of returning the paths.
+
+### Try a reproducible case
+
+Run **npm run seed** to add the optional commerce dataset to the default local database. It keeps existing records with matching names. Reload the workspace. On a fresh seed, simulating Product DB affects Catalog and Inventory directly and four other resources indirectly. Set Catalog's Product DB link to optional and repeat. Catalog now degrades, but Commerce Gateway still has a required route through Checkout and Inventory.
 
 ## Run locally
 
@@ -47,6 +68,14 @@ Stop both Node processes with Ctrl+C and run `docker compose stop mongo`. The na
 
 One MongoDB document holds up to 100 resources. A single conditional write keeps links and resources consistent without a multi-document transaction. A stale edit returns 409. Reload the workspace and reapply the change. Invalid names, owners, types, missing targets, repeated links and self-links return 400. Longer cycles are allowed so the map can represent existing architecture.
 
+### Simulation API
+
+| Route | Behavior |
+| --- | --- |
+| POST /api/v1/simulations | Send source and version for a preview. Include save set to true to persist the server-generated snapshot. Stale revisions return 409. |
+| GET /api/v1/simulations | Returns the latest 50 summaries, newest first. |
+| GET /api/v1/simulations/:id | Returns the saved workspace and report, or 404. |
+
 ## Verification
 
 ~~~sh
@@ -55,14 +84,14 @@ npm run test:mongo
 npm run build
 ~~~
 
-The first command checks the graph and HTTP behavior with an isolated test store. The MongoDB test connects to 127.0.0.1 on port 27017, creates a uniquely named test database, verifies persistence across reconnects and stale-write rejection, then removes the test database. The build checks both TypeScript projects and generates the frontend in apps/web/dist. GitHub Actions runs these checks on pushes and pull requests.
+The first command checks the graph and HTTP behavior with an isolated test store. The MongoDB test also verifies saved history after a graph change. It connects to 127.0.0.1 on port 27017, creates a uniquely named test database, verifies persistence across reconnects and stale-write rejection, then removes the test database. The build checks both TypeScript projects and generates the frontend in apps/web/dist. GitHub Actions runs these checks on pushes and pull requests.
 
 For a manual check, create two linked resources, refresh, inspect both directions and try deleting the referenced resource. Remove the link and confirm deletion succeeds.
 
 ## Current limits
 
-This is a local, single-workspace application without authentication. Keep it on loopback. Large or cyclic graphs can have overlapping edges. Failure simulations, saved impact reports and automated architecture findings are planned. The map currently shows declared relationships and cannot infer live availability.
+This is a local, single-workspace application without authentication. Keep it on loopback. Large or cyclic graphs can have overlapping edges. Analysis uses the declared graph across all environments. Saved history has no automatic expiration. The map currently shows declared relationships and cannot infer live availability.
 
 ## Code0 development record
 
-The [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) is installed. No verified Code0 activity has been recorded yet. Before submission, document 3–5 actual uses with the prompt, recommendation, decision, independent check and outcome. Include screenshots or a short recording of the working application.
+Code0 review is pending. The provider failed before returning a recommendation. No assisted development activity has been counted for that attempt.
