@@ -1,3 +1,5 @@
+import { history } from './simulations.ts'
+import { analyze } from './domain/graph.ts'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -18,12 +20,17 @@ test('MongoDB persists a dependency across reconnects and rejects conflicting wr
     await connect()
     assert.deepEqual(await store.load(), { version: 0, resources: [] })
     assert.equal(await store.save(data), true)
+    const workspace = await store.load()
+    const snapshot = { id: randomUUID(), createdAt: new Date().toISOString(), workspace, report: analyze(workspace.resources, 'Store') }
+    await history.insert(snapshot)
     await mongoose.disconnect()
     await connect()
     assert.deepEqual(await store.load(), { ...data, version: 1 })
     assert.equal(await store.save(data), false)
     assert.equal(await store.save({ version: 1, resources: [] }), true)
     assert.deepEqual(await store.load(), { version: 2, resources: [] })
+    assert.deepEqual(await history.find(snapshot.id), snapshot)
+    assert.equal((await history.list())[0].count, 1)
   } finally {
     try {
       if (mongoose.connection.readyState === 1 && mongoose.connection.name === dbName)
