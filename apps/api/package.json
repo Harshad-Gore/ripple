@@ -1,0 +1,17 @@
+{
+  "name": "@ripple/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node node_modules/typescript/bin/tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongoose": "^9.9.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^25.9.5",
+    "typescript": "~5.9.3"
+  }
+}
