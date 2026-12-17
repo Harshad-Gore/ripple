@@ -2,11 +2,25 @@
 
 Ripple maps the services, databases and APIs an engineering team maintains. Before a maintenance window, select a resource to see who owns it, what it uses and which other services depend on it directly.
 
+![Dependency map for the optional commerce dataset](docs/screenshots/map.png)
+
 ## Using the workspace
 
 The first launch opens an empty workspace. Add a resource with its name, type and owner. When adding the next resource, select the systems it uses under **Depends on**. An arrow from Orders to Inventory means that Orders calls Inventory. Select Inventory and Orders appears under **Used by**.
 
 Switch between **Dependency map** and **Catalog** to explore the same records. Search by name, type or team. Select a resource to change its owner, type or links. Renaming a resource updates its incoming links. The editor assigns stable UUIDs to legacy resources on the next workspace save. Names remain unique across the workspace, including across environments. Remove incoming links before deleting a resource.
+
+### Navigate the graph
+
+- Drag the background to pan and use the mouse wheel to zoom around the pointer. Drag a resource to move it. Fit map frames the entire graph. Restore automatic layout clears manual positions.
+- Toggle the minimap and click a location to center it. On narrow screens the initial view keeps labels readable. Pan to explore or use Fit map for an overview.
+- Press **Ctrl+K** or **Cmd+K** to search, then **Enter** to select the first match. Filter by type, owner, environment and criticality. Filters dim other nodes on the map and hide other catalog rows. A simulation always evaluates the complete saved graph.
+- Click a catalog heading to sort, then click again to reverse the order. Select a row and switch to the map to inspect its connections.
+- Drag the panel divider on desktop to resize it. Double-click the divider to reset its width.
+
+Theme, view, panel width, minimap visibility and manual node positions are local browser preferences. Moving a node leaves MongoDB and the workspace revision untouched. Simulation layouts are temporary.
+
+![Catalog sorted by owner in dark mode](docs/screenshots/catalog.png)
 
 ## Simulate a failure
 
