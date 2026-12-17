@@ -6,15 +6,18 @@ Ripple maps the services, databases and APIs an engineering team maintains. Befo
 
 ## Using the workspace
 
-The first launch opens an empty workspace. Add a resource with its name, type and owner. When adding the next resource, select the systems it uses under **Depends on**. An arrow from Orders to Inventory means that Orders calls Inventory. Select Inventory and Orders appears under **Used by**.
+The first launch opens an empty workspace. Add a resource with its name, type and owner. When adding the next resource, search **Dependencies** and choose **Required** or **Optional** for each system it uses. Clicking outside the editor with unsaved changes lets you keep editing or discard the draft. An arrow from Orders to Inventory means that Orders calls Inventory. Select Inventory and Orders appears under **Used by**.
 
 Switch between **Dependency map** and **Catalog** to explore the same records. Search by name, type or team. Select a resource to change its owner, type or links. Renaming a resource updates its incoming links. The editor assigns stable UUIDs to legacy resources on the next workspace save. Names remain unique across the workspace, including across environments. Remove incoming links before deleting a resource.
+
+[Resource editor](docs/screenshots/editor.png) · [Command menu](docs/screenshots/commands.png)
 
 ### Navigate the graph
 
 - Drag the background to pan and use the mouse wheel to zoom around the pointer. Drag a resource to move it. Fit map frames the entire graph. Restore automatic layout clears manual positions.
 - Toggle the minimap and click a location to center it. On narrow screens the initial view keeps labels readable. Pan to explore or use Fit map for an overview.
-- Press **Ctrl+K** or **Cmd+K** to search, then **Enter** to select the first match. Filter by type, owner, environment and criticality. Filters dim other nodes on the map and hide other catalog rows. A simulation always evaluates the complete saved graph.
+- Press **Ctrl+K** or **Cmd+K** to search commands and resources. Use the arrow keys to move and **Enter** to select. Press **Esc** or click outside to close the menu.
+- Press **/** to focus workspace search. Filter by type, owner, environment and criticality. Filters dim other nodes on the map and hide other catalog rows. A simulation always evaluates the complete saved graph.
 - Click a catalog heading to sort, then click again to reverse the order. Select a row and switch to the map to inspect its connections.
 - Drag the panel divider on desktop to resize it. Double-click the divider to reset its width.
 
