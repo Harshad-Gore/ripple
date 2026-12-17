@@ -12,6 +12,14 @@ Switch between **Dependency map** and **Catalog** to explore the same records. S
 
 [Resource editor](docs/screenshots/editor.png) · [Command menu](docs/screenshots/commands.png)
 
+### Connect resources on the map
+
+Drag the circle on the right edge of a resource onto a dependency. For example, drag from Storefront to Catalog if Storefront uses Catalog. You can also use **Connect resources** in the map controls and select the two nodes in order. Choose **Required** or **Optional**, then **Connect** to save.
+
+Click a line to edit it. Choose a new target on the canvas or from the dropdown, then **Save**. The trash icon asks you to confirm removal of the link. Both resources remain in the workspace. **Esc** cancels a draft. Simulations, snapshots and history are read-only.
+
+![Choosing an optional dependency on the map](docs/screenshots/connection.png)
+
 ### Navigate the graph
 
 - Drag the background to pan and use the mouse wheel to zoom around the pointer. Drag a resource to move it. Fit map frames the entire graph. Restore automatic layout clears manual positions.
