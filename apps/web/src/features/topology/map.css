@@ -1,0 +1,20 @@
+.viewport { flex: 1; min-width: 0; position: relative; overflow: hidden }
+.viewport .canvas { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; background-size: 20px 20px }
+.viewport .canvas:active, .viewport button.node:active { cursor: grabbing }
+.viewport .board { transform-origin: 0 0; position: absolute; inset: 0 auto auto 0 }
+.wires { position: absolute; inset: 0 auto auto 0; overflow: visible; pointer-events: none }
+.viewport .node { padding: 9px; gap: 9px; border-radius: 10px; border-color: var(--edge); box-shadow: 0 2px 4px #101d3510, 0 1px 1px #101d3506; color: var(--ink); cursor: pointer }
+.viewport .node:hover, .viewport .node[aria-pressed=true] { border-color: var(--blue); box-shadow: 0 0 0 3px var(--soft), 0 3px 8px #19315c10 }
+.viewport .node[aria-pressed=true] { z-index: 1 }
+.viewport .node[data-impact] { border-color: var(--tone) }
+.viewport .node > span:nth-child(2) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13.5px; font-weight: 600; letter-spacing: -.18px }
+.node small { margin-top: 2px; letter-spacing: 0 }
+.node .badge { font-size: 11px; top: -12px; border-radius: 4px }
+.zoom, .mini { position: absolute; bottom: 16px; z-index: 2; background: var(--panel); border: 1px solid var(--edge); box-shadow: 0 2px 7px #1123430c; border-radius: 9px }
+.zoom { left: 16px; display: flex; align-items: center; padding: 3px; max-width: calc(100% - 32px); flex-wrap: wrap }
+.zoom button { font-size: 12px; padding: 7px 9px; height: 31px; color: var(--muted) }
+.zoom button:nth-child(2) { width: 50px; justify-content: center; font-variant-numeric: tabular-nums; color: var(--ink) }
+.zoom button:nth-child(4) { margin-left: 5px }
+.mini { right: 16px; width: 154px; height: 96px; cursor: crosshair }
+@container (max-width: 540px) { .mini { bottom: 76px; width: 110px; height: 72px } }
+.viewport { container-type: inline-size }
