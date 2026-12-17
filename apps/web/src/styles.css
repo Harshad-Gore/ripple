@@ -46,7 +46,7 @@ nav input:focus { outline: none }
 .node { position: absolute; width: 192px; height: 68px; box-shadow: 0 2px 4px #13213b0a;
   border: 1px solid var(--border); background: var(--panel); border-radius: 8px; padding: 12px }
 .node:hover, .node[aria-pressed=true] { border-color: var(--blue); box-shadow: 0 0 0 3px var(--soft) }
-.node span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+
 .icon { display: grid; place-items: center; width: 32px; height: 32px; flex: none;
   border-radius: 7px; background: var(--soft); color: var(--blue) }
 .icon svg { width: 18px; height: 18px }
@@ -87,3 +87,42 @@ input[type=checkbox] { margin-right: 8px }
   .legend { display: none }
   footer { padding: 0 10px }
 }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.pair label, form details label { display: grid; gap: 4px }
+form details label { margin-top: 8px }
+summary { cursor: pointer }
+fieldset label.linkType { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.linkType select { padding: 4px 6px; flex-shrink: 0 }
+dialog { width: min(452px, 94vw); max-height: 92dvh }
+section button.primary { padding: 7px 12px; margin: 12px 0 0; justify-content: center }
+section a { color: var(--blue) }
+.impact { width: min(340px, 93vw) }
+.impact header { position: sticky; top: 0; background: var(--panel); font-weight: 600 }
+.impact section { padding: 14px 16px }
+.impact section button:not(.primary) { padding: 8px; color: var(--ink) }
+.impact h2 { margin-top: 4px }
+.impact p { margin: 8px 0 }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); margin-block: 10px; font-size: 19px; font-variant-numeric: tabular-nums }
+.notice { display: flex; align-items: center; justify-content: center; background: var(--soft); padding: 6px; margin: 0 }
+[data-impact] { --tone: #bf4946 }
+[data-impact=Degraded] { --tone: #a56a10 }
+[data-theme=dark] [data-impact] { --tone: #ff9390 }
+[data-theme=dark] [data-impact=Degraded] { --tone: #edba63 }
+.node[data-impact] { border-color: var(--tone) }
+.node[data-impact=Source] { background: color-mix(in srgb, var(--tone) 12%, var(--panel)); border-width: 2px }
+.badge, small[data-impact] { color: var(--tone); font-weight: 600 }
+.badge { position: absolute; top: -11px; left: 10px; background: var(--panel); padding: 0 5px; border-radius: 3px }
+@media(max-width: 1020px) { nav { flex-wrap: wrap } nav input { width: 145px } }
+
+.viewport { position: relative; flex: 1; min-width: 0 }
+.viewport .canvas { position: absolute; inset: 0 }
+.zoom { position: absolute; left: 14px; bottom: 14px; display: flex; z-index: 1; background: var(--panel); border: 1px solid var(--border); padding: 2px; border-radius: 7px; box-shadow: 0 2px 6px #1420380c }
+.zoom button { padding: 6px 9px; font-size: 12px }
+.impact { z-index: 2 }
+aside { z-index: 2 }
+.node { padding-inline: 9px; gap: 7px }
+.node > span:nth-child(2) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px }
+.impact section:has(.metrics) { padding-top: 20px }
+.impact button[aria-pressed=true] { box-shadow: inset 3px 0 var(--blue) }
+@media(max-width: 800px) { .impact { inset: auto 0 0; width: 100%; max-height: 46%; border-top: 1px solid var(--border) } .work:has(.impact) .viewport { margin-bottom: 46dvh } }
