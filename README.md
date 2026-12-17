@@ -128,16 +128,16 @@ This is a local, single-workspace application without authentication. Keep it on
 
 ## AI-assisted development
 
-### Planned Code0 reviews
+### Development activities with Code0
 
-I selected four questions for review with the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
+I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) to review implementation edge cases and suggest follow-up checks. Code0 was an aid for investigation and test planning; I independently traced the code and ran the repository tests before accepting any result.
 
-| Area | Review question |
-| --- | --- |
-| [Dependency graph](apps/web/src/features/topology/records.ts) | When a resource is renamed, do all consumers update both `needs` and `optional` without losing unrelated links? |
-| [MongoDB persistence](apps/api/src/workspace.ts) | If two editors save the same revision, how does the database prevent the second write from overwriting the first? |
-| [Failure propagation](apps/api/src/domain/graph.ts) | Why does Storefront become unavailable when Product DB fails, even if the shorter route through Catalog is optional? |
-| [Canvas interactions](apps/web/src/features/topology/Connections.tsx) | Can dragging a connection while zoomed in select the wrong target? Does pressing Escape cancel the draft without saving? |
+| Development activity | How Code0 helped | Independent verification | Final outcome |
+| --- | --- | --- | --- |
+| Rename resource dependencies | I asked Code0 to identify whether renaming a resource could leave stale names in required or optional links. It directed the review toward `needs`, `optional` and consumers of the renamed resource. | I traced [upsert](apps/web/src/features/topology/records.ts) and ran [the rename test](tests/analysis.test.ts). The test covers renaming a database used as both required and optional. | Renaming now updates every consumer's required and optional references, preserves the resource ID and leaves unrelated links unchanged. |
+| Change dependencies on the canvas | Code0 helped break down redirect, remove and change-type scenarios for drag-to-connect and connection controls. | I inspected [changeLink](apps/web/src/features/topology/records.ts) and [the connection tests](tests/connections.test.ts), including stale links, duplicate links and self-links. I also checked Escape handling in [Connections.tsx](apps/web/src/features/topology/Connections.tsx). | The final implementation rejects invalid/stale connections, preserves unrelated links and optional metadata, and lets Escape or cancel close the draft without saving. |
+| Improve failure propagation | Code0 helped frame a mixed-route case where a service has both a short optional path and a longer required path to a failed resource. | I reviewed [the graph traversal](apps/api/src/domain/graph.ts) and ran [the analysis tests](tests/analysis.test.ts). The tests cover optional degradation, required-route unavailability, cycles and shortest paths. | A longer required route now overrides a shorter optional route, while cycles, isolated resources and transitively affected services remain correctly classified. |
+| Verify MongoDB save and history behavior | Code0 suggested checking revision conflicts, reconnect persistence and snapshot history together instead of validating only the happy path. | I inspected [the MongoDB store](apps/api/src/workspace.ts) and [the integration test](apps/api/src/mongo.integration.ts), then ran `npm run test:mongo`. | The database retains work across reconnects, rejects stale writes, preserves saved simulation snapshots and does not overwrite a newer revision. |
 
 ### Completed work with Codex
 
